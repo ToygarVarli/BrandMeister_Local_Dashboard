@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrandMeister Röle İzleyici</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ── Top bar ─────────────────────────────────────────────────── -->
+  <header id="topbar">
+    <div id="topbar-left">
+      <span class="logo-bm">BM</span>
+      <span class="logo-text">Röle İzleyici</span>
+    </div>
+    <div id="topbar-right">
+      <div id="mqtt-badge" class="badge badge-offline" title="MQTT bağlantı durumu">
+        <span class="badge-dot"></span>
+        <span class="badge-label">Bağlanıyor…</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main layout ─────────────────────────────────────────────── -->
+  <main id="layout">
+
+    <!-- LEFT: Search + Repeater Info ────────────────────────────── -->
+    <aside id="sidebar">
+
+      <!-- Search -->
+      <section class="card" id="search-card">
+        <h2>Röle Ara</h2>
+        <div id="search-wrapper">
+          <input id="search-input" type="text" placeholder="Callsign veya DMR ID…" autocomplete="off" spellcheck="false">
+          <ul id="autocomplete-list" hidden></ul>
+        </div>
+      </section>
+
+      <!-- Repeater Info -->
+      <section class="card" id="repeater-card" style="display:none;">
+        <div id="repeater-header">
+          <h2 id="repeater-callsign">—</h2>
+          <span id="repeater-status-dot" class="status-dot"></span>
+        </div>
+        <table class="info-table">
+          <tbody>
+            <tr><td>Sayı</td><td id="ri-id">—</td></tr>
+            <tr><td>Şehir</td><td id="ri-city">—</td></tr>
+            <tr><td>Ülke</td><td id="ri-country">—</td></tr>
+            <tr><td>Donanım</td><td id="ri-hw">—</td></tr>
+            <tr><td>Yazılım</td><td id="ri-fw">—</td></tr>
+            <tr><td>Durum</td><td id="ri-state">—</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Frekans</h3>
+        <table class="info-table">
+          <tbody>
+            <tr><td>TX</td><td id="ri-tx">—</td></tr>
+            <tr><td>RX</td><td id="ri-rx">—</td></tr>
+            <tr><td>Shift</td><td id="ri-shift">—</td></tr>
+            <tr><td>CC</td><td id="ri-cc">—</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Anten</h3>
+        <table class="info-table">
+          <tbody>
+            <tr><td>Yükseklik</td><td id="ri-ant-m">—</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+    </aside>
+
+    <!-- RIGHT: Active call + Last heard ─────────────────────────── -->
+    <section id="content">
+
+      <!-- Active call card -->
+      <div id="active-card" class="card hidden">
+        <div id="active-header">
+          <span id="active-mode-badge" class="mode-badge">DMR</span>
+          <span id="active-call-type" class="call-type-badge hidden"></span>
+          <span id="active-target">TG —</span>
+          <span id="active-timer" class="timer">0:00</span>
+        </div>
+        <div id="active-body">
+          <div id="active-flag-callsign">
+            <span id="active-flag">🏳</span>
+            <span id="active-callsign">—</span>
+          </div>
+          <div id="active-name">—</div>
+          <div id="active-location">—</div>
+        </div>
+        <div id="active-stats">
+          <div class="stat">
+            <span class="stat-label">TX Süresi</span>
+            <span class="stat-val" id="stat-duration">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">RSSI</span>
+            <span class="stat-val" id="stat-rssi">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Kayıp</span>
+            <span class="stat-val" id="stat-loss">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">BER</span>
+            <span class="stat-val" id="stat-ber">—</span>
+          </div>
+        </div>
+        <div id="active-pulse-bar"></div>
+      </div>
+
+      <!-- Idle state when no call -->
+      <div id="idle-card" class="card">
+        <div id="idle-content">
+          <div id="idle-icon">📡</div>
+          <p id="idle-msg">Röle seçin veya aktif çağrı bekleniyor…</p>
+        </div>
+      </div>
+
+      <!-- Last heard table -->
+      <div class="card" id="lastheard-card" style="display:none;">
+        <div id="lh-header-row">
+          <h2>Son Duyulanlar</h2>
+          <button id="lh-clear-btn" title="Tabloyu temizle">✕</button>
+        </div>
+        <div id="lh-table-wrapper">
+          <table id="lh-table">
+            <thead>
+              <tr>
+                <th>Zaman</th>
+                <th>Çağrım</th>
+                <th>Hedef</th>
+                <th>Tür</th>
+                <th>Slot</th>
+                <th>Süre</th>
+              </tr>
+            </thead>
+            <tbody id="lh-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ── Snackbar ────────────────────────────────────────────────── -->
+  <div id="snackbar" aria-live="polite"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
